@@ -1,0 +1,96 @@
+{
+  "$schema": "/Users/eddie/.cursor/plugins/cache/cursor-public/orchestrate/cfd81b3961ef5fddc90e9f2994fa1c87cd454e61/skills/orchestrate/schemas/plan.schema.json",
+  "goal": "Catalog all 777 agent skills under ~/.agents/skills into skills-index.json and SKILLS_INDEX.md. Each skill entry must include: folder name, one-line description from SKILL.md frontmatter, absolute path, and prefix category.",
+  "summary": "parallel catalog of 777 agent skills into JSON + markdown index",
+  "rootSlug": "skills-catalog",
+  "baseBranch": "main",
+  "repoUrl": "https://github.com/jackcooperyc/agent-skills-index",
+  "syncStateToGit": true,
+  "acceptanceCriteria": [
+    "skills-index.json contains exactly 777 entries",
+    "SKILLS_INDEX.md groups skills by prefix category with counts",
+    "No duplicate skill names in the index"
+  ],
+  "tasks": [
+    {
+      "name": "catalog-performing",
+      "type": "worker",
+      "scopedGoal": "Catalog all 172 skills matching performing-* under ~/.agents/skills. Write data/catalog-performing.json as an array of {name, description, path, prefix: \"performing\"}. Read each SKILL.md frontmatter for description.",
+      "pathsAllowed": ["data/catalog-performing.json"],
+      "pathsForbidden": ["data/catalog-implementing.json", "data/catalog-detecting.json", "data/catalog-analyzing.json", "data/catalog-hunting.json", "data/catalog-building.json", "data/catalog-exploiting.json", "data/catalog-misc.json", "skills-index.json", "SKILLS_INDEX.md"],
+      "acceptance": ["data/catalog-performing.json has 172 entries", "Every entry has non-empty name and path"]
+    },
+    {
+      "name": "catalog-implementing",
+      "type": "worker",
+      "scopedGoal": "Catalog all 167 skills matching implementing-* under ~/.agents/skills. Write data/catalog-implementing.json.",
+      "pathsAllowed": ["data/catalog-implementing.json"],
+      "pathsForbidden": ["data/catalog-performing.json", "data/catalog-detecting.json", "data/catalog-analyzing.json", "data/catalog-hunting.json", "data/catalog-building.json", "data/catalog-exploiting.json", "data/catalog-misc.json", "skills-index.json", "SKILLS_INDEX.md"],
+      "acceptance": ["data/catalog-implementing.json has 167 entries"]
+    },
+    {
+      "name": "catalog-detecting",
+      "type": "worker",
+      "scopedGoal": "Catalog all 87 skills matching detecting-* under ~/.agents/skills. Write data/catalog-detecting.json.",
+      "pathsAllowed": ["data/catalog-detecting.json"],
+      "pathsForbidden": ["data/catalog-performing.json", "data/catalog-implementing.json", "data/catalog-analyzing.json", "data/catalog-hunting.json", "data/catalog-building.json", "data/catalog-exploiting.json", "data/catalog-misc.json", "skills-index.json", "SKILLS_INDEX.md"],
+      "acceptance": ["data/catalog-detecting.json has 87 entries"]
+    },
+    {
+      "name": "catalog-analyzing",
+      "type": "worker",
+      "scopedGoal": "Catalog all 76 skills matching analyzing-* under ~/.agents/skills. Write data/catalog-analyzing.json.",
+      "pathsAllowed": ["data/catalog-analyzing.json"],
+      "pathsForbidden": ["data/catalog-performing.json", "data/catalog-implementing.json", "data/catalog-detecting.json", "data/catalog-hunting.json", "data/catalog-building.json", "data/catalog-exploiting.json", "data/catalog-misc.json", "skills-index.json", "SKILLS_INDEX.md"],
+      "acceptance": ["data/catalog-analyzing.json has 76 entries"]
+    },
+    {
+      "name": "catalog-hunting",
+      "type": "worker",
+      "scopedGoal": "Catalog all 34 skills matching hunting-* under ~/.agents/skills. Write data/catalog-hunting.json.",
+      "pathsAllowed": ["data/catalog-hunting.json"],
+      "pathsForbidden": ["data/catalog-performing.json", "data/catalog-implementing.json", "data/catalog-detecting.json", "data/catalog-analyzing.json", "data/catalog-building.json", "data/catalog-exploiting.json", "data/catalog-misc.json", "skills-index.json", "SKILLS_INDEX.md"],
+      "acceptance": ["data/catalog-hunting.json has 34 entries"]
+    },
+    {
+      "name": "catalog-building",
+      "type": "worker",
+      "scopedGoal": "Catalog all 34 skills matching building-* under ~/.agents/skills. Write data/catalog-building.json.",
+      "pathsAllowed": ["data/catalog-building.json"],
+      "pathsForbidden": ["data/catalog-performing.json", "data/catalog-implementing.json", "data/catalog-detecting.json", "data/catalog-analyzing.json", "data/catalog-hunting.json", "data/catalog-exploiting.json", "data/catalog-misc.json", "skills-index.json", "SKILLS_INDEX.md"],
+      "acceptance": ["data/catalog-building.json has 34 entries"]
+    },
+    {
+      "name": "catalog-exploiting",
+      "type": "worker",
+      "scopedGoal": "Catalog all 32 skills matching exploiting-* under ~/.agents/skills. Write data/catalog-exploiting.json.",
+      "pathsAllowed": ["data/catalog-exploiting.json"],
+      "pathsForbidden": ["data/catalog-performing.json", "data/catalog-implementing.json", "data/catalog-detecting.json", "data/catalog-analyzing.json", "data/catalog-hunting.json", "data/catalog-building.json", "data/catalog-misc.json", "skills-index.json", "SKILLS_INDEX.md"],
+      "acceptance": ["data/catalog-exploiting.json has 32 entries"]
+    },
+    {
+      "name": "catalog-misc",
+      "type": "worker",
+      "scopedGoal": "Catalog the remaining ~175 skills under ~/.agents/skills that do NOT start with performing-, implementing-, detecting-, analyzing-, hunting-, building-, or exploiting-. Write data/catalog-misc.json.",
+      "pathsAllowed": ["data/catalog-misc.json"],
+      "pathsForbidden": ["data/catalog-performing.json", "data/catalog-implementing.json", "data/catalog-detecting.json", "data/catalog-analyzing.json", "data/catalog-hunting.json", "data/catalog-building.json", "data/catalog-exploiting.json", "skills-index.json", "SKILLS_INDEX.md"],
+      "acceptance": ["data/catalog-misc.json has 175 entries"]
+    },
+    {
+      "name": "merge-index",
+      "type": "worker",
+      "scopedGoal": "Merge all data/catalog-*.json files into skills-index.json (flat array) and SKILLS_INDEX.md (grouped by prefix with counts and alphabetical lists). Sort entries by name.",
+      "dependsOn": ["catalog-performing", "catalog-implementing", "catalog-detecting", "catalog-analyzing", "catalog-hunting", "catalog-building", "catalog-exploiting", "catalog-misc"],
+      "pathsAllowed": ["skills-index.json", "SKILLS_INDEX.md", "data/**"],
+      "acceptance": ["skills-index.json length is 777", "SKILLS_INDEX.md lists all prefix groups"]
+    },
+    {
+      "name": "verify-index",
+      "type": "verifier",
+      "verifies": "merge-index",
+      "scopedGoal": "Verify the merged index is complete and consistent against ~/.agents/skills on disk.",
+      "dependsOn": ["merge-index"],
+      "verify": "Run: find ~/.agents/skills -maxdepth 1 -type d | wc -l should equal 778 (777 skills + parent dir). jq 'length' skills-index.json must be 777. jq -r '.[].name' skills-index.json | sort -u | wc -l must be 777 (no duplicates). Every name in skills-index.json must exist as a directory under ~/.agents/skills."
+    }
+  ]
+}
